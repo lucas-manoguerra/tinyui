@@ -1,3 +1,5 @@
+import type { ClassValue } from "clsx";
+
 export type AttributeValue = string | number | boolean | null | undefined;
 
 export type TinyChild =
@@ -9,7 +11,7 @@ export type TinyEventHandlers = Partial<{
 
 export interface ElementOptions<T extends HTMLElement> {
   document?: Document;
-  className?: string;
+  className?: ClassValue;
   attributes?: Readonly<Record<string, AttributeValue>>;
   properties?: Partial<T>;
   style?: Partial<CSSStyleDeclaration>;

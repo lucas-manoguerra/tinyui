@@ -1,26 +1,30 @@
 # TinyUI
 
-**Minimal UI primitives. Native TypeScript. Zero runtime dependencies.**
+**Minimal UI primitives. Native TypeScript. Tailwind-aware styling.**
 
-TinyUI is a small collection of strongly typed helpers for building browser interfaces directly with the DOM. It is framework-agnostic and intentionally avoids a virtual DOM, runtime dependencies, HTML-string parsing, and hidden abstractions.
+TinyUI is a small collection of strongly typed helpers for building browser interfaces directly with the DOM. It is framework-agnostic, uses native browser APIs, and includes a focused class-name utility for conditional styling and Tailwind CSS conflict resolution.
 
 > TinyUI is currently in its `0.x` development phase. The public API may evolve before `1.0.0`.
 
 ## Features
 
 - Written in strict TypeScript.
-- Zero runtime dependencies.
 - Native DOM elements and browser events.
+- `cn()` combines conditional class values with `clsx` and resolves Tailwind CSS conflicts with `tailwind-merge`.
 - ESM and CommonJS distributions.
 - TypeScript declaration files for both module systems.
 - Safe text-node rendering; no `innerHTML` helper.
-- Small, composable functions with no global state.
+- No framework requirement or Tailwind runtime. Tailwind CSS is compiled by the consuming application.
 
 ## Installation
+
+Install TinyUI:
 
 ```bash
 npm install tinyui
 ```
+
+TinyUI currently targets Tailwind CSS v4 for class conflict resolution. Its class utility uses `clsx` and `tailwind-merge` as small production dependencies.
 
 ## Quick start
 
@@ -30,9 +34,11 @@ import { append, createElement, listen, remove } from "tinyui";
 const counter = createElement(
   "button",
   {
-    className: "counter",
+    className: [
+      "inline-flex items-center rounded-md px-3 py-2 text-sm font-medium",
+      "bg-slate-900 text-white hover:bg-slate-700",
+    ],
     attributes: { type: "button", "aria-live": "polite" },
-    style: { padding: "0.5rem 0.75rem", cursor: "pointer" },
   },
   "Count: ",
   0,
@@ -51,13 +57,81 @@ unsubscribe();
 remove(counter);
 ```
 
+## Styling with Tailwind CSS
+
+Tailwind CSS is a build-time tool, not a runtime requirement of TinyUI. Install and configure it in the consuming application using the integration that matches your build tool.
+
+For Vite, the current Tailwind v4 setup is:
+
+```bash
+npm install -D tailwindcss @tailwindcss/vite
+```
+
+```ts
+// vite.config.ts
+import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+});
+```
+
+```css
+/* src/styles.css */
+@import "tailwindcss";
+
+/* Include TinyUI's published files when the library ships Tailwind classes. */
+@source "../node_modules/tinyui";
+```
+
+For a PostCSS setup, install `tailwindcss`, `@tailwindcss/postcss`, and `postcss`, register `@tailwindcss/postcss` in `postcss.config.mjs`, and import `tailwindcss` in the application's CSS entry point. See the [official Tailwind installation guide](https://tailwindcss.com/docs/installation).
+
+### The `cn(...inputs)` utility
+
+`cn` accepts the same conditional value shapes as `clsx` (strings, numbers, arrays, and objects), then resolves conflicting Tailwind classes:
+
+```ts
+import { cn, createElement } from "tinyui";
+
+const isActive = true;
+
+const className = cn(
+  "inline-flex rounded-md px-3 py-2 text-sm",
+  isActive && "bg-blue-600 text-white",
+  "px-4", // wins over the earlier px-3
+);
+
+const button = createElement("button", { className }, "Save");
+```
+
+`ElementOptions.className` accepts `clsx` values directly, so the same conditional syntax works without calling `cn` manually:
+
+```ts
+const button = createElement(
+  "button",
+  {
+    className: [
+      "rounded-md px-3 py-2",
+      isActive && "bg-blue-600 text-white",
+      { "opacity-50": isDisabled },
+    ],
+  },
+  "Save",
+);
+```
+
+Use complete, statically detectable Tailwind class names. Avoid constructing utility fragments dynamically (for example, `bg-${color}-500`); map values to complete class strings instead.
+
+TinyUI's current `tailwind-merge` integration targets Tailwind CSS v4.0–v4.3. If your application still uses Tailwind CSS v3, use a v3-compatible `tailwind-merge` release or migrate the application before relying on `cn` for conflict resolution.
+
 ## API
 
 ### `createElement(tagName, options?, ...children)`
 
 Creates a native element using `document.createElement`. Options support:
 
-- `className`: CSS class string.
+- `className`: any `clsx` class value (string, array, object, boolean, or nullish value).
 - `attributes`: HTML, ARIA, and data attributes.
 - `properties`: native DOM properties, such as `disabled`, `type`, or `value`.
 - `style`: a partial `CSSStyleDeclaration` object.
@@ -79,6 +153,10 @@ Inline event attributes such as `onclick` are rejected. Use `events` in `createE
 ### `setStyles(element, styles)`
 
 Assigns CSS properties using `CSSStyleDeclaration` property names, for example `backgroundColor` or `marginTop`.
+
+### `cn(...inputs)`
+
+Combines conditional class values with `clsx` and resolves conflicting Tailwind CSS v4 utility classes with `tailwind-merge`.
 
 ### `listen(target, type, handler, options?)`
 
@@ -108,14 +186,14 @@ npm run build
 
 Useful scripts:
 
-| Script | Purpose |
-| --- | --- |
-| `npm run build` | Build ESM, CommonJS, and declarations |
-| `npm run typecheck` | Strict TypeScript check |
-| `npm test` | Build and run Node's test runner |
-| `npm run lint` | Run ESLint |
-| `npm run format:check` | Verify Prettier formatting |
-| `npm run check` | Run all quality gates |
+| Script                 | Purpose                               |
+| ---------------------- | ------------------------------------- |
+| `npm run build`        | Build ESM, CommonJS, and declarations |
+| `npm run typecheck`    | Strict TypeScript check               |
+| `npm test`             | Build and run Node's test runner      |
+| `npm run lint`         | Run ESLint                            |
+| `npm run format:check` | Verify Prettier formatting            |
+| `npm run check`        | Run all quality gates                 |
 
 ## Versioning and releases
 

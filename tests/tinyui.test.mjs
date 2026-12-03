@@ -12,6 +12,21 @@ globalThis.document = document;
 test("publishes matching ESM and CommonJS entry points", () => {
   assert.deepEqual(Object.keys(TinyUICJS).sort(), Object.keys(TinyUI).sort());
   assert.equal(typeof TinyUI.createElement, "function");
+  assert.equal(typeof TinyUI.cn, "function");
+});
+
+test("cn composes conditional classes and resolves Tailwind conflicts", () => {
+  assert.equal(
+    TinyUI.cn(
+      "p-2",
+      ["px-4", true && "bg-red-500"],
+      { "font-bold": true, hidden: false },
+      false,
+      "p-4",
+    ),
+    "bg-red-500 font-bold p-4",
+  );
+  assert.equal(TinyUI.cn("text-sm", null, undefined, false), "text-sm");
 });
 
 test("createElement applies native properties, attributes, styles, events and children", () => {
@@ -19,7 +34,7 @@ test("createElement applies native properties, attributes, styles, events and ch
   const button = TinyUI.createElement(
     "button",
     {
-      className: "action",
+      className: ["action", { "action-primary": true }, false && "hidden"],
       properties: { type: "button", disabled: false },
       attributes: { "aria-pressed": false, title: "Run" },
       style: { display: "inline-flex", gap: "4px" },
@@ -37,7 +52,7 @@ test("createElement applies native properties, attributes, styles, events and ch
   );
 
   assert.equal(button.tagName, "BUTTON");
-  assert.equal(button.className, "action");
+  assert.equal(button.className, "action action-primary");
   assert.equal(button.getAttribute("aria-pressed"), "false");
   assert.equal(button.getAttribute("title"), "Run");
   assert.equal(button.style.display, "inline-flex");

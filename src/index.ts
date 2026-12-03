@@ -4,6 +4,7 @@ export { createElement } from "./create-element.js";
 export { listen } from "./events.js";
 export { clear, remove } from "./lifecycle.js";
 export { setStyles } from "./styles.js";
+export { cn } from "./utils/cn.js";
 
 export type {
   AttributeValue,

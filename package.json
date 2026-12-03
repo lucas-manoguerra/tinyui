@@ -1,7 +1,7 @@
 {
   "name": "tinyui",
   "version": "0.1.0",
-  "description": "Minimal, dependency-free DOM primitives written in TypeScript.",
+  "description": "Minimal DOM primitives and Tailwind-aware class utilities for TypeScript.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -43,7 +43,9 @@
     "dom",
     "ui",
     "ui-primitives",
-    "no-dependencies",
+    "tailwindcss",
+    "clsx",
+    "tailwind-merge",
     "vanilla-javascript"
   ],
   "scripts": {
@@ -68,5 +70,9 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3"
   }
 }
