@@ -1,15 +1,32 @@
 import TinyUI = require("tinyui");
+import Components = require("tinyui/components");
+import Utils = require("tinyui/utils");
 
-const button = TinyUI.createElement("button", {
-  className: ["rounded-md", { "font-medium": true }],
-  properties: { type: "button", disabled: false },
+const button = TinyUI.Button(
+  {
+    variant: "destructive",
+    size: "sm",
+    className: { "font-bold": true },
+    properties: { name: "delete" },
+  },
+  "Delete",
+);
+
+const input = TinyUI.Input({
+  type: "search",
+  placeholder: "Search",
+  disabled: false,
 });
 
-const mergedClasses: string = TinyUI.cn("px-2", "px-4");
-void mergedClasses;
+const card = TinyUI.Card(
+  {},
+  TinyUI.CardHeader({}, TinyUI.CardTitle({}, "Search")),
+  TinyUI.CardContent({}, input),
+  TinyUI.CardFooter({}, button),
+);
 
-TinyUI.listen(button, "click", (event) => {
-  if (event.currentTarget instanceof HTMLButtonElement) {
-    event.currentTarget.disabled = true;
-  }
-});
+const badge = TinyUI.Badge({ variant: "warning" }, "Pending");
+const compactButton = Components.Button({ size: "icon", variant: "ghost" });
+const classes = Utils.cn("p-2", "p-4");
+
+void [card, badge, compactButton, classes];

@@ -6,6 +6,32 @@ export { clear, remove } from "./lifecycle.js";
 export { setStyles } from "./styles.js";
 export { cn } from "./utils/cn.js";
 
+export {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Input,
+} from "./components/index.js";
+
+export type {
+  BadgeOptions,
+  BadgeVariant,
+  ButtonOptions,
+  ButtonSize,
+  ButtonVariant,
+  CardDescriptionOptions,
+  CardOptions,
+  CardTitleOptions,
+  InputOptions,
+  InputSize,
+  InputType,
+} from "./components/index.js";
+
 export type {
   AttributeValue,
   ElementOptions,

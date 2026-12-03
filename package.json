@@ -1,7 +1,7 @@
 {
   "name": "tinyui",
   "version": "0.1.0",
-  "description": "Minimal DOM primitives and Tailwind-aware class utilities for TypeScript.",
+  "description": "Minimal, Tailwind-aware DOM primitives written in TypeScript.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -26,6 +26,26 @@
         "types": "./dist/types/cjs/index.d.ts",
         "default": "./dist/cjs/index.js"
       }
+    },
+    "./components": {
+      "import": {
+        "types": "./dist/types/esm/components/index.d.ts",
+        "default": "./dist/esm/components/index.js"
+      },
+      "require": {
+        "types": "./dist/types/cjs/components/index.d.ts",
+        "default": "./dist/cjs/components/index.js"
+      }
+    },
+    "./utils": {
+      "import": {
+        "types": "./dist/types/esm/utils/cn.d.ts",
+        "default": "./dist/esm/utils/cn.js"
+      },
+      "require": {
+        "types": "./dist/types/cjs/utils/cn.d.ts",
+        "default": "./dist/cjs/utils/cn.js"
+      }
     }
   },
   "files": [
@@ -45,8 +65,7 @@
     "ui-primitives",
     "tailwindcss",
     "clsx",
-    "tailwind-merge",
-    "vanilla-javascript"
+    "tailwind-merge"
   ],
   "scripts": {
     "clean": "node scripts/clean.mjs",
@@ -74,5 +93,13 @@
   "dependencies": {
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.7.3"
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=4.0.0 <4.4.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": "true"
+    }
   }
 }

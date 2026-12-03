@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
 import * as TinyUI from "../dist/esm/index.js";
+import * as ComponentSubpath from "tinyui/components";
+import { cn as cnFromUtilsSubpath } from "tinyui/utils";
 import { MockDocument, MockElement, MockNode } from "./helpers.mjs";
 
 const require = createRequire(import.meta.url);
 const TinyUICJS = require("../dist/cjs/index.js");
+const ComponentsCJS = require("tinyui/components");
+const UtilsCJS = require("tinyui/utils");
 const document = new MockDocument();
 globalThis.document = document;
 
@@ -13,6 +17,15 @@ test("publishes matching ESM and CommonJS entry points", () => {
   assert.deepEqual(Object.keys(TinyUICJS).sort(), Object.keys(TinyUI).sort());
   assert.equal(typeof TinyUI.createElement, "function");
   assert.equal(typeof TinyUI.cn, "function");
+});
+
+test("public component and utility subpaths work in ESM and CommonJS", () => {
+  assert.equal(typeof ComponentSubpath.Button, "function");
+  assert.equal(typeof ComponentSubpath.Card, "function");
+  assert.equal(typeof ComponentsCJS.Input, "function");
+  assert.equal(typeof ComponentsCJS.Badge, "function");
+  assert.equal(cnFromUtilsSubpath("px-2", "px-4"), "px-4");
+  assert.equal(UtilsCJS.cn("py-2", "py-4"), "py-4");
 });
 
 test("cn composes conditional classes and resolves Tailwind conflicts", () => {
@@ -126,4 +139,81 @@ test("setStyles, clear and remove update native nodes", () => {
   parent.appendChild(child);
   TinyUI.clear(parent);
   assert.equal(parent.childNodes.length, 0);
+});
+
+test("Button creates a native button with variant, size and disabled state", () => {
+  const button = TinyUI.Button(
+    {
+      variant: "outline",
+      size: "sm",
+      disabled: true,
+      attributes: { "aria-label": "Save item" },
+    },
+    "Save",
+  );
+
+  assert.equal(button.tagName, "BUTTON");
+  assert.equal(button.type, "button");
+  assert.equal(button.disabled, true);
+  assert.equal(button.childNodes[0]?.textContent, "Save");
+  assert.equal(button.getAttribute("data-slot"), "button");
+  assert.equal(button.getAttribute("aria-label"), "Save item");
+  assert.match(button.className, /border/);
+  assert.match(button.className, /h-8/);
+});
+
+test("Input exposes native properties and accessible invalid state", () => {
+  const input = TinyUI.Input({
+    type: "email",
+    size: "lg",
+    name: "email",
+    placeholder: "you@example.com",
+    required: true,
+    invalid: true,
+  });
+
+  assert.equal(input.tagName, "INPUT");
+  assert.equal(input.type, "email");
+  assert.equal(input.name, "email");
+  assert.equal(input.placeholder, "you@example.com");
+  assert.equal(input.required, true);
+  assert.equal(input.getAttribute("aria-invalid"), "true");
+  assert.equal(input.getAttribute("data-slot"), "input");
+  assert.match(input.className, /border-red-500/);
+  assert.match(input.className, /h-10/);
+});
+
+test("Card family creates semantic native elements and stable data slots", () => {
+  const title = TinyUI.CardTitle({}, "Account");
+  const description = TinyUI.CardDescription({}, "Manage your account");
+  const header = TinyUI.CardHeader({}, title, description);
+  const content = TinyUI.CardContent({}, "Card body");
+  const footer = TinyUI.CardFooter({}, "Card actions");
+  const card = TinyUI.Card({}, header, content, footer);
+
+  assert.equal(card.tagName, "DIV");
+  assert.equal(card.getAttribute("data-slot"), "card");
+  assert.equal(header.getAttribute("data-slot"), "card-header");
+  assert.equal(title.tagName, "H3");
+  assert.equal(title.getAttribute("data-slot"), "card-title");
+  assert.equal(description.tagName, "P");
+  assert.equal(description.getAttribute("data-slot"), "card-description");
+  assert.equal(content.getAttribute("data-slot"), "card-content");
+  assert.equal(footer.getAttribute("data-slot"), "card-footer");
+  assert.equal(card.childNodes.length, 3);
+});
+
+test("Badge applies a semantic variant and supports custom class overrides", () => {
+  const badge = TinyUI.Badge(
+    { variant: "success", className: "rounded-md px-4" },
+    "Active",
+  );
+
+  assert.equal(badge.tagName, "SPAN");
+  assert.equal(badge.childNodes[0]?.textContent, "Active");
+  assert.equal(badge.getAttribute("data-slot"), "badge");
+  assert.equal(badge.getAttribute("data-variant"), "success");
+  assert.match(badge.className, /bg-emerald-600/);
+  assert.match(badge.className, /rounded-md/);
+  assert.match(badge.className, /px-4/);
 });

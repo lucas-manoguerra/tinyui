@@ -125,6 +125,90 @@ Use complete, statically detectable Tailwind class names. Avoid constructing uti
 
 TinyUI's current `tailwind-merge` integration targets Tailwind CSS v4.0–v4.3. If your application still uses Tailwind CSS v3, use a v3-compatible `tailwind-merge` release or migrate the application before relying on `cn` for conflict resolution.
 
+## Components
+
+TinyUI components are factory functions that return real DOM elements. They do not depend on React or a virtual DOM. Each component accepts typed options and variadic children where appropriate.
+
+| Component | Element             | Variants                                                                           |
+| --------- | ------------------- | ---------------------------------------------------------------------------------- |
+| `Button`  | `HTMLButtonElement` | default, secondary, outline, ghost, destructive, link; default, sm, lg, icon sizes |
+| `Input`   | `HTMLInputElement`  | default, sm, lg sizes; invalid state                                               |
+| `Card`    | `HTMLDivElement`    | Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter              |
+| `Badge`   | `HTMLSpanElement`   | default, secondary, outline, destructive, success, warning                         |
+
+### Button
+
+```ts
+import { Button } from "tinyui";
+
+const saveButton = Button(
+  {
+    variant: "default",
+    size: "lg",
+    type: "submit",
+    disabled: false,
+    className: "w-full",
+    events: {
+      click: () => console.log("Save"),
+    },
+  },
+  "Save changes",
+);
+```
+
+### Input
+
+```ts
+import { Input } from "tinyui";
+
+const emailInput = Input({
+  type: "email",
+  name: "email",
+  placeholder: "you@example.com",
+  required: true,
+  invalid: false,
+  attributes: { "aria-label": "Email address" },
+});
+```
+
+### Card
+
+Card is composable: each part is a separate native element. This keeps layout decisions in the consumer instead of hiding them inside a large component.
+
+```ts
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Button,
+} from "tinyui";
+
+const accountCard = Card(
+  {},
+  CardHeader(
+    {},
+    CardTitle({}, "Account"),
+    CardDescription({}, "Manage your account settings."),
+  ),
+  CardContent({}, "Account details go here."),
+  CardFooter({}, Button({ variant: "outline" }, "Cancel"), Button({}, "Save")),
+);
+```
+
+### Badge
+
+```ts
+import { Badge } from "tinyui";
+
+const status = Badge({ variant: "success" }, "Active");
+const draft = Badge({ variant: "secondary" }, "Draft");
+```
+
+Component classes are built from complete, statically detectable Tailwind utility strings. The `className` option accepts strings, arrays, objects, and conditional values supported by `clsx`; `cn` resolves utility conflicts so consumer classes can override defaults.
+
 ## API
 
 ### `createElement(tagName, options?, ...children)`

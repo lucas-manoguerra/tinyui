@@ -11,10 +11,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Initial DOM primitives: `createElement`, `append`, `setAttributes`, `setStyles`, `listen`, `clear`, and `remove`.
 - `cn()` for conditional class composition and Tailwind CSS v4 conflict resolution.
 - Conditional `className` values in `createElement`.
+- `Button` with default, secondary, outline, ghost, destructive, and link variants.
+- `Input` with size variants and accessible invalid state.
+- Composable `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, and `CardFooter`.
+- `Badge` with default, secondary, outline, destructive, success, and warning variants.
+- Public `tinyui/components` and `tinyui/utils` entry points.
 - ESM and CommonJS builds with TypeScript declaration files.
 - Automated tests, linting, formatting, CI, and npm publishing workflow.
 
 ### Dependencies
 
-- Added `clsx` and `tailwind-merge` as production dependencies for class composition.
-- Tailwind CSS remains a build-time dependency of consuming applications, not a TinyUI runtime dependency.
+- `clsx` and `tailwind-merge` are runtime dependencies used by `cn()`.
+- Tailwind CSS v4 is an optional peer dependency used by consuming applications to compile component utility classes.
