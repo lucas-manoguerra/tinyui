@@ -63,7 +63,7 @@ export interface SelectElement extends HTMLDivElement {
 
 const selectSizes: Record<SelectSize, string> = {
   default: "min-h-11 px-3.5 py-2 pr-10 text-sm",
-  sm: "min-h-9 px-3 py-1.5 pr-9 text-xs",
+  sm: "min-h-8 px-2.5 py-1 pr-8 text-xs",
   lg: "min-h-12 px-4 py-2.5 pr-10 text-sm",
 };
 
@@ -312,7 +312,8 @@ function createSelect(options: SelectOptions): SelectElement {
         document: doc,
         role: "option",
         className: cn(
-          "flex min-h-10 cursor-pointer items-center rounded-md px-3 py-2 text-sm text-slate-700 transition-colors",
+          "flex cursor-pointer items-center rounded-md text-slate-700 transition-colors",
+          size === "sm" ? "min-h-7 px-2.5 py-0.5 text-xs" : "min-h-10 px-3 py-2 text-sm",
           "data-[highlighted=true]:bg-indigo-50 data-[highlighted=true]:text-indigo-700",
           "aria-[selected=true]:font-medium aria-[selected=true]:text-indigo-700",
           item.disabled && "cursor-not-allowed text-slate-300",
@@ -360,7 +361,8 @@ function createSelect(options: SelectOptions): SelectElement {
       document: doc,
       role: "listbox",
       className: cn(
-        "fixed z-[2147483647] max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1.5 opacity-0 shadow-lg outline-none transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+        "fixed z-[2147483647] max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white opacity-0 shadow-lg outline-none transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
+        size === "sm" ? "p-1" : "p-1.5",
         optionsTemplate ? (optionsTemplate as HTMLElement).className : undefined,
       ),
       properties: { hidden: true },

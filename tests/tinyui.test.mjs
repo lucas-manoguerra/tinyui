@@ -318,6 +318,21 @@ test("Select creates an accessible custom combobox and synchronized native form 
   assert.equal(controlled.trigger.disabled, true);
 });
 
+test("Select compact size reduces trigger, option and popup density", () => {
+  const select = TinyUI.Select({
+    size: "sm",
+    options: [{ value: "design", label: "Design" }],
+  });
+
+  assert.match(select.trigger.className, /min-h-8/);
+  assert.match(select.trigger.className, /px-2\.5/);
+  assert.match(select.listbox.className, /p-1/);
+  assert.match(select.listbox.childNodes[0].className, /min-h-7/);
+  assert.match(select.listbox.childNodes[0].className, /py-0\.5/);
+  assert.match(select.listbox.childNodes[0].className, /text-xs/);
+  select.destroy();
+});
+
 test("Select.destroy releases its portaled listbox and is idempotent", () => {
   const select = TinyUI.Select({ options: [{ value: "ar", label: "Argentina" }] });
   const popup = select.listbox;
