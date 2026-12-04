@@ -1,4 +1,4 @@
-import type { AttributeValue } from "./types.js";
+import type { AriaAttributes, AttributeValue } from "./types.js";
 
 export function setAttributes(
   element: Element,
@@ -26,4 +26,19 @@ export function setAttributes(
     }
     element.setAttribute(name, String(value));
   }
+}
+
+/** Applies only aria-* attributes and rejects accidental HTML attribute names. */
+export function setAriaAttributes(element: Element, attributes: AriaAttributes): void {
+  for (const name of Object.keys(attributes)) {
+    if (!/^aria-[a-z][a-z0-9-]*$/.test(name)) {
+      throw new TypeError(`TinyUI: "${name}" is not a valid aria-* attribute name.`);
+    }
+  }
+
+  const normalized = Object.fromEntries(Object.entries(attributes)) as Record<
+    string,
+    AttributeValue
+  >;
+  setAttributes(element, normalized);
 }

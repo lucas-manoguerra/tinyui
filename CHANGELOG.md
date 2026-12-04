@@ -18,6 +18,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Public `tinyui/components` and `tinyui/utils` entry points.
 - ESM and CommonJS builds with TypeScript declaration files.
 - Automated tests, linting, formatting, CI, and npm publishing workflow.
+- First-class typed ARIA attributes and roles in element and component options.
+- `setAriaAttributes()` for applying validated ARIA attributes directly to DOM elements.
+- `Textarea` with size variants and accessible invalid state.
+- `Checkbox` as a native checkbox input with typed checked and disabled states.
+- `Label` for native form-control association.
+- `Separator` with horizontal/vertical orientation and decorative/semantic modes.
+- `Skeleton` for decorative loading placeholders.
+- Expanded TinyUI Studio catalog with live previews and reusable preset generation for all nine components.
 
 ### Dependencies
 

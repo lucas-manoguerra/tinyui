@@ -1,8 +1,8 @@
 # TinyUI
 
-**Minimal UI primitives. Native TypeScript. Tailwind-aware styling.**
+**Minimal UI primitives. Native TypeScript. Tailwind-first styling.**
 
-TinyUI is a small collection of strongly typed helpers for building browser interfaces directly with the DOM. It is framework-agnostic, uses native browser APIs, and includes a focused class-name utility for conditional styling and Tailwind CSS conflict resolution.
+TinyUI is a small collection of strongly typed helpers for building browser interfaces directly with the DOM. It is framework-agnostic, uses native browser APIs, and ships component styles as predefined Tailwind utility classes. Shared utility tokens keep colors, typography, radii, spacing, shadows, and interaction states consistent across components.
 
 > TinyUI is currently in its `0.x` development phase. The public API may evolve before `1.0.0`.
 
@@ -10,6 +10,7 @@ TinyUI is a small collection of strongly typed helpers for building browser inte
 
 - Written in strict TypeScript.
 - Native DOM elements and browser events.
+- First-class typed WAI-ARIA roles and attributes for accessible component APIs.
 - `cn()` combines conditional class values with `clsx` and resolves Tailwind CSS conflicts with `tailwind-merge`.
 - ESM and CommonJS distributions.
 - TypeScript declaration files for both module systems.
@@ -56,6 +57,44 @@ append(document.body, counter);
 unsubscribe();
 remove(counter);
 ```
+
+## JSX / TSX runtime
+
+TinyUI ships an automatic JSX runtime that turns JSX templates directly into native DOM nodes. It does not create virtual elements, run reconciliation, or depend on React.
+
+Configure TypeScript with:
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "tinyui"
+  }
+}
+```
+
+Then compose native TinyUI components in a `.tsx` file:
+
+```tsx
+import { append, Button, Card, CardContent } from "tinyui";
+
+const view = (
+  <Card className="w-full">
+    <CardContent>
+      <Button variant="primary" onClick={() => console.log("Saved")}>
+        Save
+      </Button>
+    </CardContent>
+  </Card>
+);
+
+// `view` is an actual HTMLDivElement, not a virtual node.
+append(document.body, view);
+```
+
+The runtime is also available through `tinyui/jsx-runtime` and `tinyui/jsx-dev-runtime`. Intrinsic HTML tags, nested children, fragments, native event handlers, styles, and refs are supported. Component event props such as `onClick` are translated to TinyUI's native event-listener options.
+
+The runtime is DOM-only and therefore must execute in a browser context. In Astro, create or mount TinyUI nodes from a client-side script rather than during server rendering. A JSX transform alone does not make DOM nodes valid React children: direct React rendering requires a separate framework adapter, which is intentionally not a dependency of TinyUI Core.
 
 ## Styling with Tailwind CSS
 
@@ -129,12 +168,18 @@ TinyUI's current `tailwind-merge` integration targets Tailwind CSS v4.0–v4.3. 
 
 TinyUI components are factory functions that return real DOM elements. They do not depend on React or a virtual DOM. Each component accepts typed options and variadic children where appropriate.
 
-| Component | Element             | Variants                                                                           |
-| --------- | ------------------- | ---------------------------------------------------------------------------------- |
-| `Button`  | `HTMLButtonElement` | default, secondary, outline, ghost, destructive, link; default, sm, lg, icon sizes |
-| `Input`   | `HTMLInputElement`  | default, sm, lg sizes; invalid state                                               |
-| `Card`    | `HTMLDivElement`    | Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter              |
-| `Badge`   | `HTMLSpanElement`   | default, secondary, outline, destructive, success, warning                         |
+| Component   | Element                            | Variants / options                                                                                                                          |
+| ----------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`    | `HTMLButtonElement`                | default, primary, secondary, tertiary, outline, ghost, danger, warning, cancel, destructive, link; default, sm, lg, icon sizes              |
+| `Input`     | `HTMLInputElement`                 | default, sm, lg sizes; invalid state                                                                                                        |
+| `Select`    | `SelectElement` (`HTMLDivElement`) | Custom accessible combobox/listbox; typed options, placeholder, default value, default, sm, lg sizes; disabled, required and invalid states |
+| `Textarea`  | `HTMLTextAreaElement`              | default, sm, lg sizes; invalid state                                                                                                        |
+| `Checkbox`  | `HTMLInputElement`                 | Native checked, disabled, required and invalid states                                                                                       |
+| `Label`     | `HTMLLabelElement`                 | Native label association                                                                                                                    |
+| `Card`      | `HTMLDivElement`                   | Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter                                                                       |
+| `Badge`     | `HTMLSpanElement`                  | default, secondary, outline, destructive, success, warning                                                                                  |
+| `Separator` | `HTMLDivElement`                   | horizontal or vertical; decorative or semantic                                                                                              |
+| `Skeleton`  | `HTMLDivElement`                   | Customizable loading placeholder                                                                                                            |
 
 ### Button
 
@@ -170,6 +215,98 @@ const emailInput = Input({
   attributes: { "aria-label": "Email address" },
 });
 ```
+
+### Select
+
+`Select` is a compound component. Its JSX structure describes the trigger and options declaratively, while the returned value remains a native `HTMLDivElement`. The root manages popup state, active option, selection, outside-click handling, keyboard navigation and chevron animation. The trigger follows the accessible combobox pattern; options expose selected and disabled states. A visually hidden native `<select>` stays synchronized for form submission and required-field validation.
+
+Keyboard support includes Arrow Up/Down, Home/End, Enter/Space, Escape and typeahead. The returned `SelectElement` exposes `.trigger`, `.listbox`, `.control`, `.value`, `.open()`, `.close()` and `.destroy()`. The popup is automatically disposed when a previously connected Select is removed from the document; call `.destroy()` explicitly when disposing a Select that was never mounted or when deterministic cleanup is needed. The root-level `onSelect(value, option, event)` callback and bubbling `select` CustomEvent fire whenever the user selects an option, including when the current value is selected again; the event exposes `{ value, option }` in `detail`. `onChange(value, option)` and the bubbling `change` event fire only when the selected value actually changes. The root accepts `startIcon` to render an icon before the selected value. Each `Select.Option` accepts `startIcon` and `endIcon` around its label. Native handlers can also be supplied through `events` on an option.
+
+```tsx
+import { Select } from "tinyui";
+
+const department = (
+  <Select
+    className="w-72"
+    name="department"
+    placeholder="Choose a department"
+    defaultValue="design"
+    startIcon={<span aria-hidden="true">✦</span>}
+    required
+    aria={{ "aria-label": "Department" }}
+    onSelect={(value, option, event) =>
+      console.log("Selected:", value, option, event)
+    }
+    onChange={(value) => console.log("Department changed:", value)}
+  >
+    <Select.Trigger className="h-12 rounded-xl border-violet-300">
+      <Select.Value className="font-medium text-slate-800" />
+      <Select.Icon
+        icon={
+          <svg viewBox="0 0 24 24">
+            <path d="M5 12h14" />
+          </svg>
+        }
+      />
+    </Select.Trigger>
+    <Select.Options className="max-h-48 rounded-xl p-2">
+      <Select.Option
+        value="design"
+        className="px-4 text-indigo-700"
+        startIcon={<span aria-hidden="true">✦</span>}
+        endIcon={<span aria-hidden="true">✓</span>}
+      >
+        Design
+      </Select.Option>
+      <Select.Option value="engineering" className="font-medium">
+        Engineering
+      </Select.Option>
+      <Select.Option value="marketing" disabled className="opacity-50">
+        Marketing
+      </Select.Option>
+    </Select.Options>
+  </Select>
+);
+
+// `department` is a native HTMLDivElement.
+document.body.append(department);
+department.value = "engineering";
+department.open();
+department.close();
+```
+
+`Select.Icon` accepts an `icon` prop with any native DOM node (for example, an inline SVG). Use `className` to customize its size, color, spacing, or other Tailwind styles; `cn()` merges these with the defaults. If `icon` is omitted, TinyUI renders its default animated chevron, which also accepts `className`. Every visual part accepts its own `className`: the root `<Select>`, `Select.Trigger`, `Select.Value`, `Select.Icon`, `Select.Options`, and each `Select.Option`. Classes are merged with the defaults through `cn()`, so Tailwind utilities supplied by the consumer can override the predefined styles without affecting sibling parts. The root `className` styles the wrapper; `wrapperClassName` remains as a compatibility alias. For the legacy data-driven API, use `triggerClassName` to customize the button. The previous data-driven `Select({ options: [...] })` factory form remains supported for compatibility, but nested JSX is the recommended API.
+
+### Textarea, Checkbox and Label
+
+Form primitives use native HTML controls and keep labels explicit so the consuming application can choose its own form layout.
+
+```ts
+import { Checkbox, Label, Textarea } from "tinyui";
+
+const terms = Checkbox({ name: "terms", required: true });
+const termsLabel = Label({ properties: { htmlFor: "terms" } }, "I accept the terms");
+
+const message = Textarea({
+  name: "message",
+  rows: 4,
+  placeholder: "Write your message...",
+  invalid: false,
+  aria: { "aria-label": "Message" },
+});
+```
+
+### Separator and Skeleton
+
+```ts
+import { Separator, Skeleton } from "tinyui";
+
+const sectionDivider = Separator({ orientation: "horizontal", decorative: true });
+const loadingTitle = Skeleton({ className: "h-5 w-40" });
+const loadingAvatar = Skeleton({ className: "size-10 rounded-full" });
+```
+
+A decorative separator is hidden from assistive technology. Set `decorative: false` when the separator conveys a meaningful structural boundary. Skeletons are decorative and expose `aria-hidden="true"`; announce loading status separately when users need that information.
 
 ### Card
 
@@ -207,7 +344,70 @@ const status = Badge({ variant: "success" }, "Active");
 const draft = Badge({ variant: "secondary" }, "Draft");
 ```
 
-Component classes are built from complete, statically detectable Tailwind utility strings. The `className` option accepts strings, arrays, objects, and conditional values supported by `clsx`; `cn` resolves utility conflicts so consumer classes can override defaults.
+Component classes are built from complete, statically detectable Tailwind utility strings. The `className` option accepts strings, arrays, objects, and conditional values supported by `clsx`; `cn` resolves utility conflicts so consumer classes can override defaults. `Button` exposes semantic variants (`primary`, `secondary`, `tertiary`, `danger`, `warning`, `cancel`, and others). Disabled is a native state (`disabled: true`), styled with Tailwind disabled modifiers rather than treated as a visual variant.
+
+### Design tokens
+
+TinyUI exports shared Tailwind utility tokens from the package root. They are class recipes, not a parallel CSS-variable theme or runtime styling engine:
+
+```ts
+import { colors, createElement, radii, spacing, typography, interaction } from "tinyui";
+
+const helperText = createElement(
+  "p",
+  {
+    className: [typography.body, colors.text.muted, spacing.controlY],
+  },
+  "Supporting information",
+);
+
+const surfaceClass = [radii.surface, interaction.transition].join(" ");
+```
+
+Component defaults use the same shared recipes where appropriate. Consumers can override any defaults with `className`; `cn()` keeps conflicting Tailwind utilities predictable. All classes are complete string literals so Tailwind v4 can detect them during compilation.
+
+## Accessibility
+
+TinyUI uses native HTML semantics first and provides a typed ARIA layer for cases where additional accessible names, descriptions, roles, and widget states are required.
+
+Every element and component options object accepts:
+
+- `role`: a typed WAI-ARIA role.
+- `aria`: typed `aria-*` attributes, including labels, descriptions, relationships, and states.
+- `attributes`: general HTML and data attributes. When the same key appears in both `attributes` and `aria`, the dedicated `aria` option takes precedence.
+
+```ts
+import { Button, Input, setAriaAttributes } from "tinyui";
+
+const notifications = Button(
+  {
+    role: "switch",
+    aria: {
+      "aria-label": "Enable notifications",
+      "aria-checked": false,
+      "aria-describedby": "notifications-help",
+    },
+  },
+  "Notifications",
+);
+
+// Keep the accessible state synchronized with the actual widget state.
+setAriaAttributes(notifications, { "aria-checked": true });
+
+const email = Input({
+  type: "email",
+  invalid: true,
+  aria: { "aria-describedby": "email-error" },
+});
+```
+
+`Input({ invalid: true })` automatically exposes `aria-invalid="true"`. Other ARIA states remain under the control of the component or application and must be updated whenever the UI state changes.
+
+Prefer native elements such as `button`, `input`, and `select` over recreating them with generic elements and ARIA roles. Adding a role does not add keyboard behavior or interaction logic. Interactive custom widgets must implement the keyboard patterns required by their role.
+
+### `setAriaAttributes(element, attributes)`
+
+Applies typed `aria-*` attributes to an existing element. Boolean values are serialized as strings (`false` becomes `aria-*="false"`), while `null` and `undefined` remove the attribute. Attribute names that do not start with a valid `aria-` name are rejected.
 
 ## API
 
@@ -216,7 +416,9 @@ Component classes are built from complete, statically detectable Tailwind utilit
 Creates a native element using `document.createElement`. Options support:
 
 - `className`: any `clsx` class value (string, array, object, boolean, or nullish value).
-- `attributes`: HTML, ARIA, and data attributes.
+- `attributes`: general HTML and data attributes.
+- `role`: an optional typed WAI-ARIA role.
+- `aria`: typed ARIA attributes, with precedence over duplicate keys in `attributes`.
 - `properties`: native DOM properties, such as `disabled`, `type`, or `value`.
 - `style`: a partial `CSSStyleDeclaration` object.
 - `events`: event handlers keyed by standard `HTMLElementEventMap` names.
@@ -256,7 +458,26 @@ TinyUI targets browser DOM environments. Importing the package does not access `
 
 ## Package exports
 
-The package provides conditional ESM and CommonJS entry points through `package.json` `exports`, plus matching TypeScript declarations. Internal build files are not part of the public API.
+The package provides conditional ESM and CommonJS entry points through `package.json` `exports`, plus matching TypeScript declarations. The automatic JSX runtime is exposed as `tinyui/jsx-runtime` and `tinyui/jsx-dev-runtime`. Internal build files are not part of the public API.
+
+## TinyUI Studio
+
+TinyUI includes a separate Astro application for browsing components, exploring visual presets, previewing live DOM output, and copying usage examples.
+
+The Studio lives in `apps/studio` and is intentionally decoupled from the published core package. Astro is a development and documentation tool; it is not a TinyUI runtime dependency. Studio requires Node.js 22.23.4 or newer; the core library itself keeps its lower Node.js requirement.
+
+```bash
+# Install Studio dependencies once
+cd apps/studio
+npm install
+
+# From the repository root
+npm run studio:dev
+npm run studio:check
+npm run studio:build
+```
+
+Each component has a dedicated page with predefined variants, custom Tailwind classes, and browser-persisted named presets. Selecting a saved preset generates a reusable TypeScript wrapper that can be copied into an application. The playground renders the actual TinyUI component rather than a separate mock implementation.
 
 ## Development
 

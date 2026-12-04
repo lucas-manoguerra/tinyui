@@ -1,5 +1,5 @@
 import { append } from "./append.js";
-import { setAttributes } from "./attributes.js";
+import { setAriaAttributes, setAttributes } from "./attributes.js";
 import { setStyles } from "./styles.js";
 import { cn } from "./utils/cn.js";
 import type { ElementOptions, TinyChild } from "./types.js";
@@ -18,7 +18,14 @@ export function createElement<K extends keyof HTMLElementTagNameMap>(
   const element = ownerDocument.createElement(tagName);
   if (options.properties) Object.assign(element, options.properties);
   if (options.className !== undefined) element.className = cn(options.className);
-  if (options.attributes) setAttributes(element, options.attributes);
+
+  const attributes = {
+    ...options.attributes,
+    ...(options.role === undefined ? {} : { role: options.role }),
+  };
+  if (Object.keys(attributes).length > 0) setAttributes(element, attributes);
+  if (options.aria) setAriaAttributes(element, options.aria);
+
   if (options.style) setStyles(element, options.style);
   if (options.events) {
     for (const [eventType, handler] of Object.entries(options.events)) {

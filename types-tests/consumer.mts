@@ -60,3 +60,57 @@ listen(nativeButton, "click", (event) => {
 });
 
 void [card, badge, subpathClasses];
+
+import { setAriaAttributes, type AriaAttributes, type AriaRole } from "tinyui";
+
+const switchRole: AriaRole = "switch";
+const switchAttributes: AriaAttributes = {
+  "aria-label": "Enable notifications",
+  "aria-checked": true,
+  "aria-describedby": "notifications-help",
+};
+const accessibleButton = createElement("button", {
+  role: switchRole,
+  aria: switchAttributes,
+});
+setAriaAttributes(accessibleButton, { "aria-live": "polite" });
+
+// @ts-expect-error aria-expanded only accepts boolean values.
+const invalidAria: AriaAttributes = { "aria-expanded": "open" };
+
+void [invalidAria, accessibleButton];
+
+import {
+  Checkbox,
+  Label,
+  Select,
+  Separator,
+  Skeleton,
+  Textarea,
+  type CheckboxOptions,
+  type SelectOptions,
+  type SeparatorOptions,
+  type TextareaOptions,
+} from "tinyui";
+
+const selectOptions: SelectOptions = {
+  options: [{ value: "design", label: "Design" }],
+  defaultValue: "design",
+};
+const select = Select(selectOptions);
+const nativeSelect: HTMLSelectElement = select.control;
+const selectTrigger: HTMLButtonElement = select.trigger;
+const selectListbox: HTMLDivElement = select.listbox;
+select.value = "design";
+select.open();
+select.close();
+const checkboxOptions: CheckboxOptions = { checked: true, required: true };
+const textareaOptions: TextareaOptions = { size: "lg", rows: 4, invalid: false };
+const separatorOptions: SeparatorOptions = { orientation: "vertical", decorative: false };
+const checkbox = Checkbox(checkboxOptions);
+const label = Label({ properties: { htmlFor: "terms" } }, "Accept terms");
+const textarea = Textarea(textareaOptions);
+const separator = Separator(separatorOptions);
+const skeleton = Skeleton({ className: "h-4 w-24" });
+
+void [select, checkbox, label, textarea, separator, skeleton];

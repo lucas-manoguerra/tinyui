@@ -73,6 +73,7 @@ export class MockElement extends EventTarget {
   getAttribute(name) {
     return this.attributes.get(name) ?? null;
   }
+  focus() {}
 }
 
 export class MockDocument {
@@ -83,6 +84,11 @@ export class MockDocument {
 
   createElement(tagName) {
     return new MockElement(this, tagName);
+  }
+  createDocumentFragment() {
+    const fragment = new MockElement(this, "#fragment");
+    fragment.nodeType = 11;
+    return fragment;
   }
   createTextNode(text) {
     return {

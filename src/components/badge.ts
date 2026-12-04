@@ -1,36 +1,42 @@
 import { cn } from "../utils/cn.js";
 import { createElement } from "../create-element.js";
+import { colors, radii } from "../tokens/index.js";
 import type { TinyChild } from "../types.js";
 import type { ComponentOptions } from "./shared.js";
 
 export type BadgeVariant =
   "default" | "secondary" | "outline" | "destructive" | "success" | "warning";
-
 export interface BadgeOptions extends ComponentOptions<HTMLSpanElement> {
   variant?: BadgeVariant;
 }
-
 const badgeVariants: Record<BadgeVariant, string> = {
-  default: "border-transparent bg-slate-900 text-white",
-  secondary: "border-transparent bg-slate-100 text-slate-900",
-  outline: "border-slate-300 text-slate-900",
-  destructive: "border-transparent bg-red-600 text-white",
-  success: "border-transparent bg-emerald-600 text-white",
-  warning: "border-transparent bg-amber-100 text-amber-950",
+  default: cn("border-transparent", colors.surface.strong, colors.text.inverse),
+  secondary: cn("border-transparent", colors.surface.muted, colors.text.primary),
+  outline: cn(colors.border.strong, colors.text.primary),
+  destructive: cn(
+    "border-transparent",
+    colors.feedback.dangerSurface,
+    colors.text.inverse,
+  ),
+  success: cn("border-transparent", colors.feedback.successSurface, colors.text.inverse),
+  warning: cn(
+    "border-transparent",
+    colors.feedback.warningSurface,
+    colors.feedback.warning,
+  ),
 };
+const badgeBase = cn(
+  "inline-flex w-fit shrink-0 items-center gap-1 overflow-hidden border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-colors",
+  radii.pill,
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2",
+);
 
-const badgeBase =
-  "inline-flex w-fit shrink-0 items-center gap-1 overflow-hidden rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2";
-
-/**
- * Creates a compact status or category badge.
- */
+/** Creates a compact status or category badge. */
 export function Badge(
   options: BadgeOptions = {},
   ...children: TinyChild[]
 ): HTMLSpanElement {
   const { variant = "default", className, attributes, ...elementOptions } = options;
-
   return createElement(
     "span",
     {

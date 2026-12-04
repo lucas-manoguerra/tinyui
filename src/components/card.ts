@@ -1,5 +1,6 @@
 import { cn } from "../utils/cn.js";
 import { createElement } from "../create-element.js";
+import { componentStyles, radii, spacing, typography } from "../tokens/index.js";
 import type { TinyChild } from "../types.js";
 import type { ComponentOptions } from "./shared.js";
 
@@ -12,61 +13,51 @@ export function Card(
   ...children: TinyChild[]
 ): HTMLDivElement {
   const { className, attributes, ...elementOptions } = options;
-
   return createElement(
     "div",
     {
       ...elementOptions,
-      className: cn(
-        "rounded-xl border border-slate-200 bg-white text-slate-950 shadow-sm",
-        className,
-      ),
+      className: cn(componentStyles.card, radii.surface, className),
       attributes: { "data-slot": "card", ...attributes },
     },
     ...children,
   );
 }
-
 export function CardHeader(
   options: CardOptions = {},
   ...children: TinyChild[]
 ): HTMLDivElement {
   const { className, attributes, ...elementOptions } = options;
-
   return createElement(
     "div",
     {
       ...elementOptions,
-      className: cn("flex flex-col space-y-1.5 p-6", className),
+      className: cn("flex flex-col space-y-1.5", spacing.card, className),
       attributes: { "data-slot": "card-header", ...attributes },
     },
     ...children,
   );
 }
-
 export function CardTitle(
   options: CardTitleOptions = {},
   ...children: TinyChild[]
 ): HTMLHeadingElement {
   const { className, attributes, ...elementOptions } = options;
-
   return createElement(
     "h3",
     {
       ...elementOptions,
-      className: cn("text-lg font-semibold leading-none tracking-tight", className),
+      className: cn(typography.heading, className),
       attributes: { "data-slot": "card-title", ...attributes },
     },
     ...children,
   );
 }
-
 export function CardDescription(
   options: CardDescriptionOptions = {},
   ...children: TinyChild[]
 ): HTMLParagraphElement {
   const { className, attributes, ...elementOptions } = options;
-
   return createElement(
     "p",
     {
@@ -77,13 +68,11 @@ export function CardDescription(
     ...children,
   );
 }
-
 export function CardContent(
   options: CardOptions = {},
   ...children: TinyChild[]
 ): HTMLDivElement {
   const { className, attributes, ...elementOptions } = options;
-
   return createElement(
     "div",
     {
@@ -94,13 +83,11 @@ export function CardContent(
     ...children,
   );
 }
-
 export function CardFooter(
   options: CardOptions = {},
   ...children: TinyChild[]
 ): HTMLDivElement {
   const { className, attributes, ...elementOptions } = options;
-
   return createElement(
     "div",
     {

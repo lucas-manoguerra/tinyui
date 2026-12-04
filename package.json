@@ -46,6 +46,26 @@
         "types": "./dist/types/cjs/utils/cn.d.ts",
         "default": "./dist/cjs/utils/cn.js"
       }
+    },
+    "./jsx-runtime": {
+      "import": {
+        "types": "./dist/types/esm/jsx-runtime.d.ts",
+        "default": "./dist/esm/jsx-runtime.js"
+      },
+      "require": {
+        "types": "./dist/types/cjs/jsx-runtime.d.ts",
+        "default": "./dist/cjs/jsx-runtime.js"
+      }
+    },
+    "./jsx-dev-runtime": {
+      "import": {
+        "types": "./dist/types/esm/jsx-dev-runtime.d.ts",
+        "default": "./dist/esm/jsx-dev-runtime.js"
+      },
+      "require": {
+        "types": "./dist/types/cjs/jsx-dev-runtime.d.ts",
+        "default": "./dist/cjs/jsx-dev-runtime.js"
+      }
     }
   },
   "files": [
@@ -78,7 +98,10 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run typecheck:consumers",
     "prepack": "npm run build",
     "prepublishOnly": "npm run check",
-    "typecheck:consumers": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --lib ES2022,DOM types-tests/consumer.mts types-tests/consumer.cts"
+    "typecheck:consumers": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --lib ES2022,DOM types-tests/consumer.mts types-tests/consumer.cts && tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --lib ES2022,DOM --jsx react-jsx --jsxImportSource tinyui types-tests/consumer.tsx",
+    "studio:dev": "npm --prefix apps/studio run dev",
+    "studio:build": "npm --prefix apps/studio run build",
+    "studio:check": "npm --prefix apps/studio run check"
   },
   "devDependencies": {
     "eslint": "^10.16.0",

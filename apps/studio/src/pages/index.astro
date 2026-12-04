@@ -1,0 +1,42 @@
+---
+import StudioLayout from "../layouts/StudioLayout.astro";
+import { componentCatalog } from "../data/components";
+const components = Object.entries(componentCatalog);
+---
+<StudioLayout title="Overview" description="Explore TinyUI components, presets and custom variants.">
+  <section class="studio-content mx-auto max-w-6xl px-8 py-12">
+    <div class="mb-12 max-w-2xl">
+      <p class="eyebrow mb-3">Component library · Design playground</p>
+      <h1 class="text-4xl font-semibold tracking-[-0.045em] text-neutral-950">Build interfaces, <span class="text-neutral-400">your way.</span></h1>
+      <p class="mt-4 max-w-xl text-sm leading-6 text-neutral-500">A small collection of native components. Explore ready-to-use styles, inspect their API, and shape your own variants.</p>
+    </div>
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-sm font-semibold">Components</h2><span class="text-xs text-neutral-400">{components.length} available</span>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2">
+      {components.map(([slug, component]) => (
+        <a href={`/components/${slug}/`} class="panel group overflow-hidden transition hover:border-neutral-300">
+          <div class="preview-grid flex h-44 items-center justify-center border-b border-neutral-100 bg-neutral-50">
+            {component.preview === "button" && <div class="flex gap-2"><span class="rounded-md bg-neutral-900 px-4 py-2 text-xs font-medium text-white">Button</span><span class="rounded-md border border-neutral-300 bg-white px-4 py-2 text-xs">Secondary</span></div>}
+            {component.preview === "input" && <div class="w-56"><div class="mb-2 text-xs text-neutral-500">Email address</div><div class="rounded-md border border-neutral-300 bg-white px-3 py-2 text-xs text-neutral-400">you@example.com</div></div>}
+            {component.preview === "textarea" && <div class="w-56"><div class="mb-2 text-xs text-neutral-500">Message</div><div class="h-16 rounded-md border border-neutral-300 bg-white px-3 py-2 text-xs text-neutral-400">Write your message...</div></div>}
+            {component.preview === "checkbox" && <div class="flex items-center gap-2"><span class="flex size-4 items-center justify-center rounded border border-neutral-300 bg-neutral-900 text-[10px] text-white">✓</span><span class="text-xs text-neutral-600">Accept terms</span></div>}
+            {component.preview === "label" && <div class="w-48"><div class="mb-2 text-xs font-medium text-neutral-700">Email address</div><div class="rounded-md border border-neutral-300 bg-white px-3 py-2 text-xs text-neutral-400">you@example.com</div></div>}
+            {component.preview === "badge" && <div class="flex gap-2"><span class="rounded-full bg-neutral-900 px-3 py-1 text-[10px] text-white">Default</span><span class="rounded-full bg-emerald-100 px-3 py-1 text-[10px] text-emerald-800">Success</span></div>}
+            {component.preview === "card" && <div class="w-56 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"><div class="text-xs font-semibold">Card title</div><div class="mt-2 text-[10px] text-neutral-400">A simple content surface.</div></div>}
+            {component.preview === "separator" && <div class="w-52 space-y-3"><div class="text-xs text-neutral-500">Account settings</div><div class="h-px bg-neutral-300"></div><div class="text-xs text-neutral-500">Preferences</div></div>}
+            {component.preview === "skeleton" && <div class="w-52 space-y-3"><div class="flex items-center gap-3"><div class="size-9 rounded-full bg-neutral-200"></div><div class="flex-1 space-y-2"><div class="h-2 w-24 rounded bg-neutral-200"></div><div class="h-2 w-16 rounded bg-neutral-100"></div></div></div><div class="h-2 w-full rounded bg-neutral-100"></div></div>}
+          </div>
+          <div class="flex items-start justify-between p-5">
+            <div><h3 class="text-sm font-semibold">{component.name}</h3><p class="mt-1 text-xs text-neutral-500">{component.description}</p></div>
+            <span class="text-[10px] text-neutral-400">{component.count} <span class="ml-2 text-neutral-700 transition group-hover:translate-x-0.5">↗</span></span>
+          </div>
+        </a>
+      ))}
+    </div>
+    <div class="mt-12 rounded-xl border border-dashed border-neutral-300 p-6">
+      <p class="text-sm font-medium">A growing system</p>
+      <p class="mt-1 text-xs leading-5 text-neutral-500">Each component page hosts its presets, usage examples and a playground for custom styling. New components can be added without coupling the core library to Astro.</p>
+    </div>
+  </section>
+</StudioLayout>
